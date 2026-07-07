@@ -1,0 +1,25 @@
+FROM amazoncorretto:21-alpine AS build
+WORKDIR /workspace
+
+COPY pom.xml .
+COPY .mvn .mvn
+COPY user-auth-service/pom.xml user-auth-service/pom.xml
+COPY product-catalog-service/pom.xml product-catalog-service/pom.xml
+COPY cart-service/pom.xml cart-service/pom.xml
+COPY order-service/pom.xml order-service/pom.xml
+COPY payment-service/pom.xml payment-service/pom.xml
+COPY notification-service/pom.xml notification-service/pom.xml
+COPY api-gateway/pom.xml api-gateway/pom.xml
+
+RUN apk add --no-cache maven && \
+    mvn dependency:go-offline -s .mvn/settings.xml -B -q || true
+
+COPY user-auth-service/src user-auth-service/src
+COPY product-catalog-service/src product-catalog-service/src
+COPY cart-service/src cart-service/src
+COPY order-service/src order-service/src
+COPY payment-service/src payment-service/src
+COPY notification-service/src notification-service/src
+COPY api-gateway/src api-gateway/src
+
+RUN mvn package -s .mvn/settings.xml -DskipTests -B -q

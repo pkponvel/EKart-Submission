@@ -1,0 +1,10 @@
+target/
+*/target/
+*.class
+*.jar
+*.log
+.idea/
+*.iml
+.DS_Store
+docs/
+*.docx

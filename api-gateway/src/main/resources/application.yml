@@ -1,0 +1,49 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: ${AUTH_SERVICE_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/users/**
+        - id: product-catalog-service
+          uri: ${PRODUCT_CATALOG_SERVICE_URI:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/products/**,/api/v1/categories/**,/api/v1/search/**
+        - id: cart-service
+          uri: ${CART_SERVICE_URI:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/cart/**
+        - id: order-service
+          uri: ${ORDER_SERVICE_URI:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/orders/**
+        - id: payment-service
+          uri: ${PAYMENT_SERVICE_URI:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/payments/**
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+  main:
+    web-application-type: reactive
+
+app:
+  jwt:
+    secret: c2VjcmV0LWtleS1mb3ItZGV2ZWxvcG1lbnQtb25seS1jaGFuZ2UtaW4tcHJvZHVjdGlvbg==
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
